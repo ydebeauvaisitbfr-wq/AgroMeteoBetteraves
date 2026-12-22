@@ -1002,6 +1002,10 @@
           const monthlyAngle = monthCount > 12 ? -45 : (tiltMonthlyLabels ? -35 : 0);
           const monthlyXAxisHeight = monthCount > 12 ? 64 : (tiltMonthlyLabels ? 52 : 30);
           const showMonthlyBarValues = monthCount > 0 && monthCount <= 10;
+          const monthlyBarSize = monthCount <= 3 ? 28 : (monthCount <= 6 ? 20 : (monthCount <= 10 ? 15 : (monthCount <= 14 ? 11 : undefined)));
+          const monthlyBarGap = monthCount > 14 ? 1 : (monthCount > 6 ? 2 : 3);
+          const dailyRainCount = dailyChartData.length;
+          const dailyRainBarSize = dailyRainCount <= 7 ? 20 : (dailyRainCount <= 15 ? 12 : (dailyRainCount <= 31 ? 8 : undefined));
 
           const activeKpiCount = KPI_OPTIONS.filter(o => kpiFilters[o.key]).length;
           const activeExtremeCount = EXTREME_OPTIONS.filter(o => extremeFilters[o.key]).length;
@@ -1733,14 +1737,14 @@
                             />
                             <div className="h-64">
                               <ResponsiveContainer width="100%" height="100%">
-                                <ComposedChart data={dailyChartData} margin={{ top: 5, right: 8, left: -16, bottom: 5 }}>
+                                <ComposedChart data={dailyChartData} barGap={2} barCategoryGap="22%" barSize={dailyRainBarSize} margin={{ top: 5, right: 8, left: -16, bottom: 5 }}>
                                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                   <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={v => v.substring(5)} axisLine={false} tickLine={false} />
                                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                   <RechartsTooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${v} mm`, n]} />
                                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                                  <Bar name={station1Short} dataKey="rain1" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                                  {isCompareMode && <Bar name={station2Short} dataKey="rain2" fill="#8b5cf6" radius={[4, 4, 0, 0]} maxBarSize={18} />}
+                                  <Bar name={station1Short} dataKey="rain1" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                                  {isCompareMode && <Bar name={station2Short} dataKey="rain2" fill="#8b5cf6" radius={[4, 4, 0, 0]} />}
                                 </ComposedChart>
                               </ResponsiveContainer>
                             </div>
@@ -1788,16 +1792,16 @@
                           />
                           <div className="h-72">
                             <ResponsiveContainer width="100%" height="100%">
-                              <ComposedChart data={monthlyChartData} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
+                              <ComposedChart data={monthlyChartData} barGap={monthlyBarGap} barCategoryGap="24%" barSize={monthlyBarSize} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                 <XAxis dataKey="month" interval={0} angle={monthlyAngle} textAnchor={tiltMonthlyLabels ? 'end' : 'middle'} height={monthlyXAxisHeight} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                 <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                 <RechartsTooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${v} mm`, n]} />
                                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
-                                <Bar name={station1Short} dataKey="Pluie_Stat1" fill="#10b981" radius={[4, 4, 0, 0]} maxBarSize={22}>
+                                <Bar name={station1Short} dataKey="Pluie_Stat1" fill="#10b981" radius={[4, 4, 0, 0]}>
                                   {showMonthlyBarValues && <LabelList dataKey="Pluie_Stat1" position="top" style={{ fontSize: 10, fill: '#065f46', fontWeight: 700 }} formatter={v => Math.round(v)} />}
                                 </Bar>
-                                <Bar name={compLabelShort} dataKey={isCompareMode ? 'Pluie_Stat2' : 'Pluie_Ref'} fill={isCompareMode ? '#3b82f6' : '#94a3b8'} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                                <Bar name={compLabelShort} dataKey={isCompareMode ? 'Pluie_Stat2' : 'Pluie_Ref'} fill={isCompareMode ? '#3b82f6' : '#94a3b8'} radius={[4, 4, 0, 0]} />
                               </ComposedChart>
                             </ResponsiveContainer>
                           </div>
@@ -1848,16 +1852,16 @@
                           <div className="h-72">
                             <ResponsiveContainer width="100%" height="100%">
                               {isMoreThanTwoMonths ? (
-                                <ComposedChart data={monthlyChartData} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
+                                <ComposedChart data={monthlyChartData} barGap={monthlyBarGap} barCategoryGap="24%" barSize={monthlyBarSize} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
                                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                   <XAxis dataKey="month" interval={0} angle={monthlyAngle} textAnchor={tiltMonthlyLabels ? 'end' : 'middle'} height={monthlyXAxisHeight} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                   <RechartsTooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${v} MJ/m²`, n]} />
                                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
-                                  <Bar name={station1Short} dataKey="rad1" fill="#eab308" radius={[4, 4, 0, 0]} maxBarSize={22}>
+                                  <Bar name={station1Short} dataKey="rad1" fill="#eab308" radius={[4, 4, 0, 0]}>
                                     {showMonthlyBarValues && <LabelList dataKey="rad1" position="top" style={{ fontSize: 10, fill: '#854d0e', fontWeight: 700 }} formatter={v => Math.round(v)} />}
                                   </Bar>
-                                  <Bar name={compLabelShort} dataKey={isCompareMode ? 'rad2' : 'radRef'} fill={isCompareMode ? '#8b5cf6' : '#94a3b8'} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                                  <Bar name={compLabelShort} dataKey={isCompareMode ? 'rad2' : 'radRef'} fill={isCompareMode ? '#8b5cf6' : '#94a3b8'} radius={[4, 4, 0, 0]} />
                                 </ComposedChart>
                               ) : (
                                 <ComposedChart data={dailyChartData} margin={{ top: 5, right: 8, left: -16, bottom: 5 }}>
@@ -1892,16 +1896,16 @@
                           <div className="h-72">
                             <ResponsiveContainer width="100%" height="100%">
                               {isMoreThanTwoMonths ? (
-                                <ComposedChart data={monthlyChartData} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
+                                <ComposedChart data={monthlyChartData} barGap={monthlyBarGap} barCategoryGap="24%" barSize={monthlyBarSize} margin={{ top: 18, right: 8, left: -16, bottom: 5 }}>
                                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                                   <XAxis dataKey="month" interval={0} angle={monthlyAngle} textAnchor={tiltMonthlyLabels ? 'end' : 'middle'} height={monthlyXAxisHeight} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                   <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                                   <RechartsTooltip contentStyle={tooltipStyle} formatter={(v, n) => [`${v} mm`, n]} />
                                   <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
-                                  <Bar name={station1Short} dataKey="et01" fill="#0ea5e9" radius={[4, 4, 0, 0]} maxBarSize={22}>
+                                  <Bar name={station1Short} dataKey="et01" fill="#0ea5e9" radius={[4, 4, 0, 0]}>
                                     {showMonthlyBarValues && <LabelList dataKey="et01" position="top" style={{ fontSize: 10, fill: '#0369a1', fontWeight: 700 }} formatter={v => Math.round(v)} />}
                                   </Bar>
-                                  <Bar name={compLabelShort} dataKey={isCompareMode ? 'et02' : 'et0Ref'} fill={isCompareMode ? '#d946ef' : '#94a3b8'} radius={[4, 4, 0, 0]} maxBarSize={22} />
+                                  <Bar name={compLabelShort} dataKey={isCompareMode ? 'et02' : 'et0Ref'} fill={isCompareMode ? '#d946ef' : '#94a3b8'} radius={[4, 4, 0, 0]} />
                                 </ComposedChart>
                               ) : (
                                 <ComposedChart data={dailyChartData} margin={{ top: 5, right: 8, left: -16, bottom: 5 }}>
